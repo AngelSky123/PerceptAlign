@@ -1,0 +1,56 @@
+# PerceptAlign × MMFi: 跨环境实验
+# 训练: E01, E02, E03 (源域)
+# 测试: E04 (目标域)
+#
+# 用法:
+#   1. 先运行预处理:
+#      python tools/preprocess_mmfi.py \
+#          --mmfi_root /path/to/MMFi \
+#          --out_root data/preprocessed_actions
+#
+#   2. 训练:
+#      python tools/train.py --config configs/cross_env_mmfi_E04.yaml
+
+experiment:
+  name: cross_env_mmfi_E04
+  seed: 42
+
+paths:
+  preprocessed_root: /home/a123456/PerceptAlign/data/preprocessed_actions
+  manifest: /home/a123456/PerceptAlign/data/preprocessed_actions/manifest.json
+  weights_dir: /home/a123456/PerceptAlign/weights
+  outputs_dir: /home/a123456/PerceptAlign/outputs
+
+model:
+  num_keypoints: 17     # MMFi 使用 H36M 17 关节
+  num_layers: 4
+  num_heads: 8
+  pos_enc_depth: 10
+  max_seq_len: 60       # MMFi: 297帧/seg_len=10 ≈ 29帧, 留余量
+
+data:
+  batch_size: 2         # 每个样本较大 (29×3×3×224×224), 小 batch
+  num_workers: 4
+  amp: true
+
+train:
+  epochs: 200
+  lr: 1.0e-4
+  weight_decay: 0.01
+  grad_accum: 8         # 等效 batch_size = 2×8 = 16
+  val_ratio: 0.1
+
+# 跨环境协议: 复用 PerceptAlign 的 cross_layout 框架
+# layout 字段对应 MMFi 的环境编号 (E01-E04)
+protocol:
+  type: cross_layout
+  scene: MMFi
+  train_layouts: [E01, E02, E03]
+  test_layouts: [E04]
+
+layout_mapping:
+  MMFi:
+    E01: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10]
+    E02: [S11, S12, S13, S14, S15, S16, S17, S18, S19, S20]
+    E03: [S21, S22, S23, S24, S25, S26, S27, S28, S29, S30]
+    E04: [S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]

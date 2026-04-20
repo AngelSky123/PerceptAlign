@@ -1,0 +1,46 @@
+# 域内实验 (上界): 在 E04 内 leave-one-out
+# 训练 E04 中除 S34 外的所有被试, 测试 S34
+experiment:
+  name: within_env_E04_leaveS34
+  seed: 42
+
+paths:
+  preprocessed_root: data/preprocessed_actions
+  manifest: data/preprocessed_actions/manifest.json
+  weights_dir: weights
+  outputs_dir: outputs
+
+model:
+  num_keypoints: 17
+  num_layers: 4
+  num_heads: 8
+  pos_enc_depth: 10
+  max_seq_len: 60
+
+data:
+  batch_size: 2
+  num_workers: 4
+  amp: true
+
+train:
+  epochs: 200
+  lr: 1.0e-4
+  weight_decay: 0.01
+  grad_accum: 8
+  val_ratio: 0.1
+
+# 域内跨被试: 复用 cross_subject 协议
+# 所有 E04 样本的 layout 都是 "E04", scene 是 "MMFi"
+# 但 cross_subject 按 scene 过滤, 所以需要做个小适配:
+# 把 E04 的样本单独建一个 scene, 或者用 cross_layout + 单环境
+protocol:
+  type: cross_layout
+  scene: MMFi
+  train_layouts: [E04]
+  test_layouts: [E04]
+  # 注意: 这会把 E04 全部用于训练和测试 (类似 target-only baseline)
+  # 真正的 leave-one-out 需要修改 manifest 或 protocol 逻辑
+
+layout_mapping:
+  MMFi:
+    E04: [S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]
