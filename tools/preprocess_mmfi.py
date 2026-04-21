@@ -177,7 +177,7 @@ def process_action(csi_dir, gt_path, seg_len, final_size):
 
     # Stack
     csi_data = torch.stack(csi_images, dim=0)                # (T_out, 3, 3, H, W)
-    kp_tensor = torch.from_numpy(np.stack(keypoints, axis=0))  # (T_out, 17, 3)
+    kp_tensor = torch.from_numpy(np.stack(keypoints, dim=0))  # (T_out, 17, 3)
 
     # 根节点中心化 (第一帧 hip = joint 0)
     root_offset = kp_tensor[0, 0, :].clone()  # (3,)

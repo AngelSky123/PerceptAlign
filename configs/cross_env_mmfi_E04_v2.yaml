@@ -1,0 +1,45 @@
+experiment:
+  name: cross_env_mmfi_E04_v2
+  seed: 42
+
+paths:
+  preprocessed_root: /home/a123456/PerceptAlign/data/preprocessed_v2
+  manifest: /home/a123456/PerceptAlign/data/preprocessed_v2/manifest.json
+  weights_dir: /home/a123456/PerceptAlign/weights
+  outputs_dir: /home/a123456/PerceptAlign/outputs
+
+model:
+  num_keypoints: 17
+  d_model: 512
+  num_layers: 4
+  num_heads: 8
+  max_seq_len: 120
+
+data:
+  batch_size: 8
+  num_workers: 4
+  amp: true
+
+train:
+  epochs: 150
+  lr: 3.0e-4
+  weight_decay: 0.01
+  grad_accum: 4
+  val_ratio: 0.1
+
+protocol:
+  type: cross_layout
+  scene: MMFi
+  train_layouts: [E01, E02, E03]
+  test_layouts: [E04]
+
+dg:
+  w_env: 0.1
+  w_coral: 0.05
+
+layout_mapping:
+  MMFi:
+    E01: [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10]
+    E02: [S11, S12, S13, S14, S15, S16, S17, S18, S19, S20]
+    E03: [S21, S22, S23, S24, S25, S26, S27, S28, S29, S30]
+    E04: [S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]
